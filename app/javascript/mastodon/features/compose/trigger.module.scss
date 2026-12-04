@@ -40,6 +40,18 @@
     inset-inline-end: var(--space-4);
     inset-block-end: var(--space-4);
 
+    :global([data-composer-drag-handle]) {
+      cursor: grab;
+    }
+
+    &.isDragging {
+      user-select: none;
+
+      :global([data-composer-drag-handle]) {
+        cursor: grabbing;
+      }
+    }
+
     .composeForm {
       min-height: 270px;
       max-height: calc(100vh - (var(--space-4) * 2));

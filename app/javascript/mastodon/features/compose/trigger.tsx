@@ -37,7 +37,10 @@ import { BREAKPOINTS, useBreakpoint } from '../ui/hooks/useBreakpoint';
 import { ComposeFormHeader } from './components/header';
 import { ComposeForm } from './form';
 import { isPersistentComposerLayout } from './kiri_persistent_composer';
-import { usePersistentComposerOpenState } from './kiri_persistent_composer_hooks';
+import {
+  useComposerDrag,
+  usePersistentComposerOpenState,
+} from './kiri_persistent_composer_hooks';
 import classes from './trigger.module.scss';
 
 const NARROW_HEIGHT = 500;
@@ -191,6 +194,10 @@ export const ComposeButton: React.FC<{
 
   const { signedIn } = useIdentity();
   usePersistentComposerOpenState({ isPersistent, enabled: signedIn });
+  const drag = useComposerDrag({
+    enabled: isPersistent && isShowing && !isPublishRoute && signedIn,
+    rootRef,
+  });
 
   if (!signedIn) {
     return null;
@@ -261,15 +268,17 @@ export const ComposeButton: React.FC<{
       >
         <div
           data-fullscreen={fullscreenMode}
-          style={style}
+          style={{ ...style, ...drag.style }}
           ref={rootRef}
           className={classNames(
             isMinimized ? classes.composerMinimized : classes.composer,
             isMinimized &&
               typeof document.startViewTransition !== 'function' &&
               classes.noTransitions,
+            drag.isDragging && classes.isDragging,
           )}
           onClick={handleMinimizedTextClick}
+          {...drag.handlers}
         >
           {!isMinimized ? (
             // Disable autofocus for iPad as it causes scrolling.

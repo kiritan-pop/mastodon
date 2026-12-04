@@ -84,7 +84,7 @@ export const ComposeFormHeader: React.FC<{
   }, [dispatch]);
 
   return (
-    <header className={classes.header}>
+    <header className={classes.header} data-composer-drag-handle>
       <h2 id={id}>{intl.formatMessage(titleMessage)}</h2>
 
       {!noMinimize && (
