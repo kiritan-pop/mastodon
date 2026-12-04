@@ -1,72 +1,24 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 
-import { defineMessages, useIntl } from 'react-intl';
+import { FormattedMessage } from 'react-intl';
 
-import classNames from 'classnames';
+import { useRouteMatch } from 'react-router-dom';
 
-import type { Collection, List, Map as ImmutableMap } from 'immutable';
+import { MegaphoneIcon } from '@phosphor-icons/react';
 
-import CampaignIcon from '@/material-icons/400-24px/campaign.svg?react';
-import {
-  fetchAnnouncements,
-  toggleShowAnnouncements,
-} from 'mastodon/actions/announcements';
-import { IconWithBadge } from 'mastodon/components/icon_with_badge';
-import { Announcements } from 'mastodon/features/home_timeline/components/announcements';
-import { useAppDispatch, useAppSelector } from 'mastodon/store';
-
-const messages = defineMessages({
-  show_announcements: {
-    id: 'home.show_announcements',
-    defaultMessage: 'Show announcements',
-  },
-  hide_announcements: {
-    id: 'home.hide_announcements',
-    defaultMessage: 'Hide announcements',
-  },
-});
-
-type AnnouncementsState = ImmutableMap<
-  string,
-  boolean | List<ImmutableMap<string, unknown>>
->;
-
-const selectHasAnnouncements = (state: {
-  announcements: AnnouncementsState;
-}): boolean => {
-  const items = state.announcements.get('items') as
-    | List<ImmutableMap<string, unknown>>
-    | undefined;
-  return !(items?.isEmpty() ?? true);
-};
-
-const selectUnreadAnnouncements = (state: {
-  announcements: AnnouncementsState;
-}): number => {
-  const items = state.announcements.get('items') as
-    | Collection<unknown, ImmutableMap<string, unknown>>
-    | undefined;
-  return items?.count((item) => !item.get('read')) ?? 0;
-};
-
-const selectShowAnnouncements = (state: {
-  announcements: AnnouncementsState;
-}): boolean => {
-  const show = state.announcements.get('show');
-  return show === true;
-};
+import { toggleShowAnnouncements } from 'mastodon/actions/announcements';
+import { ToggleButton } from 'mastodon/components/button';
+import { Announcements } from 'mastodon/features/announcements';
+import { useHasAnnouncements } from 'mastodon/features/announcements/hooks';
+import { useAppDispatch } from 'mastodon/store';
 
 export const AnnouncementsKiriWrapper: React.FC = () => {
-  const intl = useIntl();
   const dispatch = useAppDispatch();
+  const { hasAnnouncements, shouldShowAnnouncements, unreadAnnouncementCount } =
+    useHasAnnouncements();
 
-  const hasAnnouncements = useAppSelector(selectHasAnnouncements);
-  const unreadAnnouncements = useAppSelector(selectUnreadAnnouncements);
-  const showAnnouncements = useAppSelector(selectShowAnnouncements);
-
-  useEffect(() => {
-    dispatch(fetchAnnouncements());
-  }, [dispatch]);
+  // The notifications column renders the same announcements itself
+  const isNotificationsPage = !!useRouteMatch('/notifications');
 
   const handleToggleAnnouncementsClick = useCallback(
     (e: React.MouseEvent) => {
@@ -82,32 +34,32 @@ export const AnnouncementsKiriWrapper: React.FC = () => {
 
   return (
     <div className='announcements__kiriwrapper'>
-      <button
-        type='button'
-        className={classNames('column-header__button', {
-          active: showAnnouncements,
-        })}
-        title={intl.formatMessage(
-          showAnnouncements
-            ? messages.hide_announcements
-            : messages.show_announcements,
-        )}
-        aria-label={intl.formatMessage(
-          showAnnouncements
-            ? messages.hide_announcements
-            : messages.show_announcements,
-        )}
-        aria-pressed={showAnnouncements ? 'true' : 'false'}
+      <ToggleButton
+        size='sm'
+        variant='ghost'
+        leadingIcon={MegaphoneIcon}
+        active={shouldShowAnnouncements}
         onClick={handleToggleAnnouncementsClick}
+        className='announcements__kiriwrapper__toggle'
       >
-        <IconWithBadge
-          id='bullhorn'
-          icon={CampaignIcon}
-          count={unreadAnnouncements}
-          className='column-header__icon'
-        />
-      </button>
-      {showAnnouncements && <Announcements />}
+        {shouldShowAnnouncements ? (
+          <FormattedMessage
+            id='home.hide_announcements'
+            defaultMessage='Hide announcements'
+          />
+        ) : (
+          <FormattedMessage
+            id='home.show_announcements'
+            defaultMessage='Show announcements'
+          />
+        )}
+        {unreadAnnouncementCount > 0 && (
+          <span className='announcements__kiriwrapper__badge'>
+            {unreadAnnouncementCount > 40 ? '40+' : unreadAnnouncementCount}
+          </span>
+        )}
+      </ToggleButton>
+      {shouldShowAnnouncements && !isNotificationsPage && <Announcements />}
     </div>
   );
 };

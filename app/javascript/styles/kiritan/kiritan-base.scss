@@ -8,115 +8,26 @@
   }
 }
 
-.compose-form__submit {
-  gap: 4px;
-
-  .icon-button-kiri {
-    display: flex;
-    background-color: var(--color-bg-brand-base);
-    color: var(--color-text-on-brand-base);
-    height: 31px;
-    min-width: 32px;
-    max-width: 56px;
-    box-sizing: border-box;
-
-    &:active,
-    &:focus,
-    &:hover {
-      color: var(--color-text-on-brand-base);
-      background-color: var(--color-bg-brand-base-hover);
-      transition: all 300ms ease-out;
-    }
-
-    &:focus-visible {
-      outline: var(--outline-focus-default);
-    }
-  }
-
-  .button--compact {
-    min-width: 64px;
-    box-sizing: border-box;
-  }
-}
-
-.floating-action-button {
-  width: 3rem;
-  height: 3rem;
-  bottom: 5.25rem;
-  right: auto;
-}
-
-.floating-toot-area {
-  backdrop-filter: blur(2px);
-  position: fixed;
+.compose-form__submit-kiri {
   display: flex;
-  width: calc(99% - env(safe-area-inset-left) - env(safe-area-inset-right));
-  left: calc(0.5% + env(safe-area-inset-left));
-  bottom: calc(
-    var(--mobile-bottom-nav-height) + 20px + env(safe-area-inset-bottom)
-  );
   align-items: center;
-  gap: 1px;
-
-  .toot__input {
-    flex: auto;
-    background: color-mix(in oklab, var(--color-bg-secondary) 50%, transparent);
-    color: var(--color-text-primary);
-    min-height: 2.625rem;
-    font-size: 1.1rem;
-    white-space: pre-wrap;
-    margin: 2px;
-    box-sizing: border-box;
-    outline: 0;
-    font-family: inherit;
-    border: 2px solid #333;
-    border-radius: 10px;
-    padding: 4px;
-  }
-
-  .icon-button-kiri {
-    flex: none;
-    width: 2.625rem;
-    height: 2.625rem;
-    border-radius: 25%;
-    color: var(--color-text-on-brand-base);
-    background-color: var(--color-bg-brand-base);
-
-    &:active,
-    &:focus,
-    &:hover {
-      color: var(--color-text-on-brand-base);
-      background-color: var(--color-bg-brand-base-hover);
-      transition: all 300ms ease-out;
-    }
-
-    &:focus-visible {
-      outline: var(--outline-focus-default);
-    }
-  }
-
-  .floating-toot-area__local-only-indicator {
-    position: absolute;
-    top: -8px;
-    right: 3rem;
-    border: 3px solid var(--color-bg-brand-base);
-    border-radius: 50%;
-    width: 1.5rem;
-    height: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1;
-
-    svg {
-      width: 1rem;
-      height: 1rem;
-      fill: var(--color-text-brand);
-    }
-  }
+  gap: 4px;
 }
 
-.status {
+.compose-form__local-only {
+  flex: none;
+}
+
+form[data-kiri-highlighted] {
+  outline: 2px solid var(--color-text-brand);
+  outline-offset: -2px;
+  transition: outline-color 300ms ease-out;
+}
+
+$kiri-status: ':is(.status-public, .status-unlisted, .status-private, .status-direct).focusable';
+
+#{$kiri-status} {
+  position: relative;
   padding: 4px;
   padding-left: 12px;
   border-bottom: 2px solid var(--color-border-primary);
@@ -144,37 +55,26 @@
   border-radius: 10px;
   border: solid 2px var(--color-border-primary);
 
-  .column-header__button {
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+  &__toggle {
+    width: 100%;
+    justify-content: flex-start;
+    border-radius: 8px;
+  }
+
+  .announcements__root {
     border-bottom-left-radius: 10px;
     border-bottom-right-radius: 10px;
   }
 
-  .announcements {
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
+  &__badge {
+    margin-inline-start: auto;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text-on-brand-base);
+    background-color: var(--color-bg-brand-base);
   }
-
-  .announcements__pagination > span {
-    font-size: 16px;
-    vertical-align: super;
-  }
-
-  .column-header__button.active {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-
-  .fa-fw.fa-bullhorn {
-    font-size: x-large;
-  }
-}
-
-.column-header__button {
-  font-size: x-large;
-  width: 100%;
-  text-align: left;
 }
 
 /* 非公開色分け */
@@ -188,16 +88,12 @@
 }
 
 /* ダイレクト */
-.status.status-direct {
+.status-direct {
   background: rgba(20, 60, 255, 20%);
 }
 
-.status.status-direct:not(.read) {
-  background: rgba(20, 60, 255, 40%);
-}
-
 /* ローカル限定 */
-.status.status-local-only::before {
+.status-local-only::before {
   content: '';
   position: absolute;
   top: 0;
@@ -209,12 +105,10 @@
   pointer-events: none;
 }
 
-.notification,
-.status__wrapper {
-  &.unread {
-    &::before {
-      border-left: 4px solid var(--color-text-brand);
-    }
+.notification-group--unread,
+.notification-ungrouped--unread {
+  &::before {
+    border-left: 4px solid var(--color-text-brand);
   }
 }
 
@@ -224,15 +118,10 @@
 }
 
 /* ユーザ絵文字拡大  */
-.reply-indicator__content,
-.announcements__item__content,
-.status__content,
-.account__header__tabs__name,
+#{$kiri-status},
+.announcements__content,
 .display-name,
-.status__wrapper,
-.permalink,
-.autosuggest-emoji,
-.account__header__content {
+.permalink {
   .emojione {
     width: auto !important;
     max-width: 4em !important;
@@ -241,42 +130,9 @@
   }
 }
 
-.compose-form .autosuggest-account-icon {
-  margin-right: 4px;
-  width: 26px;
-  height: 26px;
-}
-
 .drawer__inner__mastodon > img {
   object-position: center bottom;
   width: 100%;
-}
-
-// ローカルのみトグルボタンはSettingToggleコンポーネントを使用するため、
-// カスタムCSSは不要になりました
-
-.compose-form__dropdowns {
-  .setting-toggle {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: 2px;
-
-    .setting-toggle__label {
-      display: block;
-      line-height: 16px;
-      max-width: 80px;
-      font-size: 11px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-
-      @media (width <= 630px) {
-        max-width: 100px;
-        font-size: 14px;
-      }
-    }
-  }
 }
 
 @keyframes rubber-band {

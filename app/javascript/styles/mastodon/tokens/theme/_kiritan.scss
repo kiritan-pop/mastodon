@@ -32,7 +32,7 @@ $success-green: #79bd9a;
   /* BACKGROUND TOKENS */
 
   --color-bg-primary: #{$ui-base-color};
-  --color-bg-secondary: #{ui-secondary-color};
+  --color-bg-secondary: #{$ui-secondary-color};
   --color-bg-brand-base: #{$ui-button-background-color};
   --color-bg-brand-base-hover: #{$ui-button-focus-background-color};
   --color-bg-brand-soft: #{color.adjust($ui-base-color, $lightness: 10%)};
@@ -42,5 +42,8 @@ $success-green: #79bd9a;
 }
 
 @mixin contrast-overrides {
-  @include dark.contrast-overrides;
+  --color-text-primary: var(--color-grey-50);
+  --color-text-status-links: var(--color-text-brand);
+  --color-bg-error-base: var(--color-red-800);
+  --color-border-primary: var(--color-grey-600);
 }

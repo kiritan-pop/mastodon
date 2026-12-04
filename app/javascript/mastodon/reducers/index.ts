@@ -9,7 +9,6 @@ import { accountsMapReducer } from './accounts_map';
 import { alertsReducer } from './alerts';
 import announcements from './announcements';
 import { composeReducer } from './compose';
-import composeKiri from './compose_kiri';
 import { contextsReducer } from './contexts';
 import conversations from './conversations';
 import { dropdownMenuReducer } from './dropdown_menu';
@@ -21,7 +20,6 @@ import { markersReducer } from './markers';
 import media_attachments from './media_attachments';
 import meta from './meta';
 import { modalReducer } from './modal';
-import { navigationReducer } from './navigation';
 import { notificationGroupsReducer } from './notification_groups';
 import { notificationPolicyReducer } from './notification_policy';
 import { notificationRequestsReducer } from './notification_requests';
@@ -34,6 +32,7 @@ import { searchReducer } from './search';
 import { serverReducer } from './server';
 import settings from './settings';
 import { sliceReducers } from './slices';
+import { navigationReducer } from './slices/navigation';
 import status_lists from './status_lists';
 import statuses from './statuses';
 import { suggestionsReducer } from './suggestions';
@@ -62,7 +61,6 @@ const reducers = {
   server: serverReducer,
   contexts: contextsReducer,
   compose: composeReducer,
-  compose_kiri: composeKiri,
   search: searchReducer,
   media_attachments,
   notifications,
