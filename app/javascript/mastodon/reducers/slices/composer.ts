@@ -28,6 +28,7 @@ import type {
   ApiStatusJSON,
   StatusVisibility,
 } from '@/mastodon/api_types/statuses';
+import { isPersistentComposerLayout } from '@/mastodon/features/compose/kiri_persistent_composer';
 import { countableText } from '@/mastodon/features/compose/util/counter';
 import {
   createAppSelector,
@@ -155,6 +156,7 @@ const composerSlice = createSlice({
 export const composer = composerSlice.reducer;
 
 export const {
+  showComposer,
   minimizeComposer,
   requestFocus: requestComposerFocus,
   clearPendingFocus: clearComposerFocusRequest,
@@ -282,12 +284,19 @@ export const openNewComposer = createAppThunk(
   },
 );
 
-export const resetComposer = createAppThunk((_arg, { dispatch }) => {
-  dispatch(composerSlice.actions.reset());
-  dispatch(composerSlice.actions.hideComposer());
-  dispatch(resetCompose());
-  dispatch(clearComposeSuggestions());
-});
+export const resetComposer = createAppThunk(
+  (arg: { keepOpen?: boolean } | undefined = {}, { dispatch }) => {
+    dispatch(composerSlice.actions.reset());
+    if (!arg.keepOpen) {
+      dispatch(composerSlice.actions.hideComposer());
+    }
+    dispatch(resetCompose());
+    dispatch(clearComposeSuggestions());
+    if (arg.keepOpen) {
+      dispatch(requestComposerFocus());
+    }
+  },
+);
 
 export const closeComposer = createAppThunk((_arg, { getState, dispatch }) => {
   const isChanged = selectComposerIsChanged(getState());
@@ -419,7 +428,11 @@ export const submitComposer = createAppThunk(
             window.location.assign(status.url);
           }
 
-          dispatch(resetComposer());
+          dispatch(
+            resetComposer({
+              keepOpen: !redirectOnSuccess && isPersistentComposerLayout(),
+            }),
+          );
         }),
       );
     }

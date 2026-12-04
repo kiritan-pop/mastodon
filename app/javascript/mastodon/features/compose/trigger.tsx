@@ -36,6 +36,8 @@ import { BREAKPOINTS, useBreakpoint } from '../ui/hooks/useBreakpoint';
 
 import { ComposeFormHeader } from './components/header';
 import { ComposeForm } from './form';
+import { isPersistentComposerLayout } from './kiri_persistent_composer';
+import { usePersistentComposerOpenState } from './kiri_persistent_composer_hooks';
 import classes from './trigger.module.scss';
 
 const NARROW_HEIGHT = 500;
@@ -71,6 +73,10 @@ export const ComposeButton: React.FC<{
   });
 
   const viewport = useViewportSize();
+  const isPersistent = isPersistentComposerLayout(viewport);
+  const isPublishRoute = !!useRouteMatch({
+    path: includeMultiColumnPaths(['/publish', '/statuses/new']),
+  });
 
   const dispatch = useAppDispatch();
   const handleComposerOpen: React.MouseEventHandler<HTMLButtonElement> =
@@ -146,7 +152,7 @@ export const ComposeButton: React.FC<{
     );
 
   useConfirmBeforePageClose(isComposerChanged && displayState !== 'hidden');
-  useBodyScrollLock(isShowing);
+  useBodyScrollLock(isShowing && !isPersistent);
 
   const rootRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -156,7 +162,7 @@ export const ComposeButton: React.FC<{
     }
 
     let inert = false;
-    if (isShowing) {
+    if (isShowing && !isPersistent) {
       inert = true;
     }
 
@@ -177,13 +183,15 @@ export const ComposeButton: React.FC<{
         }
       }
     };
-  }, [isShowing]);
+  }, [isShowing, isPersistent]);
 
   const handleOverlayClick = useCallback(() => {
     dispatch(closeOrMinimizeComposer());
   }, [dispatch]);
 
   const { signedIn } = useIdentity();
+  usePersistentComposerOpenState({ isPersistent, enabled: signedIn });
+
   if (!signedIn) {
     return null;
   }
@@ -221,7 +229,7 @@ export const ComposeButton: React.FC<{
     }
   }
 
-  if (displayState === 'hidden') {
+  if (displayState === 'hidden' || (isPersistent && isPublishRoute)) {
     return null;
   }
 
@@ -266,7 +274,7 @@ export const ComposeButton: React.FC<{
           {!isMinimized ? (
             // Disable autofocus for iPad as it causes scrolling.
             <ComposeForm
-              autoFocus={!isIPad()}
+              autoFocus={!isIPad() && !isPersistent}
               className={classes.composeForm}
             />
           ) : (
@@ -274,15 +282,17 @@ export const ComposeButton: React.FC<{
           )}
         </div>
       </ViewTransition>
-      <div
-        onClick={handleOverlayClick}
-        className={classNames(
-          classes.modalBackground,
-          isFullscreen && !isCompact && classes.isMobile,
-          isMinimized && classes.minimized,
-        )}
-        data-no-inert
-      />
+      {!isPersistent && (
+        <div
+          onClick={handleOverlayClick}
+          className={classNames(
+            classes.modalBackground,
+            isFullscreen && !isCompact && classes.isMobile,
+            isMinimized && classes.minimized,
+          )}
+          data-no-inert
+        />
+      )}
       {/* eslint-enable */}
     </>
   );

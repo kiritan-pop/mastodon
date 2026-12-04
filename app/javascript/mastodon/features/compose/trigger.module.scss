@@ -37,9 +37,8 @@
 .composer {
   &[data-fullscreen='false'] {
     max-width: 500px;
-    inset-inline-end: 50%;
-    inset-block-end: 50%;
-    transform: translate(50%, 50%);
+    inset-inline-end: var(--space-4);
+    inset-block-end: var(--space-4);
 
     .composeForm {
       min-height: 270px;

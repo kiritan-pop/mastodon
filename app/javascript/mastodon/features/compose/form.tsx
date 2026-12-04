@@ -25,6 +25,7 @@ import { ComposeSensitiveField } from './components/sensitive';
 import { ComposeSettingsMenu } from './components/settings';
 import { ComposeTextarea } from './components/textarea';
 import { ComposeVisibility } from './components/visibility';
+import { shouldIgnoreComposerEscape } from './kiri_persistent_composer_hooks';
 import classes from './styles.module.scss';
 
 interface ComposeFormProps {
@@ -145,7 +146,11 @@ function useComposeHandlers({
   useEffect(() => {
     function escapeComposer(event: KeyboardEvent) {
       const key = normalizeKey(event.key);
-      if (key !== 'escape' || isModalOpen) {
+      if (
+        key !== 'escape' ||
+        isModalOpen ||
+        shouldIgnoreComposerEscape(event)
+      ) {
         return;
       }
 
