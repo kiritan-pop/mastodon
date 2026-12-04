@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 Rails.application.configure do
+  config.i18n.load_path += Rails.root.glob('config/locales-kiritan/*.yml')
+
   config.i18n.available_locales = [
     :af,
     :an,

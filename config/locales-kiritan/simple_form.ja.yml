@@ -1,0 +1,27 @@
+---
+ja:
+  simple_form:
+    hints:
+      account:
+        discoverable: ほかのユーザーが作成したコレクションに掲載されることがあります。また、Mastodonのさまざまな発見機能で、あなたや公開投稿がほかのユーザーにおすすめされることがあります。
+      settings:
+        email_subscriptions: 無効にしても既存の購読者は保持されますが、メールの送信は停止します。
+      user:
+        date_of_birth:
+          other: '%{domain}を利用するには%{count}歳以上であることを確認する必要があります。この情報は保存されません。'
+    labels:
+      account:
+        discoverable: 発見機能に掲載する
+      defaults:
+        setting_color_scheme: モード
+        setting_display_own_boosts: 自分のブーストをホームタイムラインに表示する
+        setting_display_own_posts: 自分の投稿をホームタイムラインに表示する
+        setting_show_stats_in_feed: タイムラインに反応の数を表示する
+        setting_split_default_privacy_discoverable: 公開タイムラインや検索結果に投稿を表示する
+        setting_theme_color: テーマカラー
+        sign_in_token_resend: セキュリティコードを再送
+      notification_emails:
+        end_of_support: 使用中のMastodonバージョンのサポート終了が近づいた時
+        moderation_suggestions: 自動モデレーションの提案がある時
+      settings:
+        email_subscriptions: メールでの購読登録を有効にする

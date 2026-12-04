@@ -1,0 +1,78 @@
+---
+ja:
+  admin:
+    skip_to_content: 本文へスキップ
+  auth:
+    progress:
+      list: 登録の進捗
+    rules:
+      read_more: 続きを読む
+    setup:
+      correct_email: 正しいメールアドレス
+      email_settings_hint_wait_html: 登録内容を審査中です。まもなく %{email} にメールが届きます。届いたらメール内のリンクをクリックして、Mastodonの利用を開始してください。このページでお待ちください。
+      title_wait: 受信箱を確認してください
+      wrong_email: メールアドレスが間違っていますか？
+      wrong_email_below_hint_html: ご安心ください。下のフォームからメールアドレスを修正できます。
+  deletes:
+    confirm_username: ユーザー名の確認
+    confirm_username_hint_html: 削除するアカウントを確認するため、<code>%{username}</code> と入力してください
+    title: アカウント %{acct} の削除
+  disputes:
+    strikes:
+      appeal_handled_by: 異議申し立ての担当者
+  edit_profile:
+    privacy_redesign_body: フォロー・フォロワーを表示するかどうかは、プロフィールから直接設定できるようになりました。
+    redesign_body: プロフィールページから直接プロフィールを編集できるようになりました。
+    redesign_button: 移動する
+    redesign_title: プロフィールの編集画面が新しくなりました
+  email_subscriptions:
+    active: 有効
+    inactive: 無効
+    status: 状態
+    subscribers: 購読者数
+  errors:
+    go_home: ホームに戻る
+  exports:
+    custom_filters: フィルター
+    json: JSON
+  imports:
+    errors:
+      status_not_found_warning: フィルターの中に、このサーバーが把握していない特定の投稿を非表示にするものがあります。これらの投稿は、あとでサーバーが認識しても自動的にはフィルターされません。
+  migrations:
+    on_cooldown:
+      other: 最近アカウントを移行したため、この機能はあと%{count}日間利用できません。
+    warning:
+      other_data: その他のデータ (投稿やフォロー中のアカウント一覧を含む) は自動的には移動されません
+  otp_authentication:
+    delete: 削除
+    delete_confirmation: 二要素認証の方法から認証アプリを削除してもよろしいですか？
+  pagination:
+    truncate_html: '&hellip;'
+  privacy:
+    email_subscriptions: 投稿をメールで配信
+    email_subscriptions_hint_html: ログインしていないユーザー向けに、プロフィールにメール購読フォームを追加します。訪問者がメールアドレスを入力して登録すると、あなたの公開投稿の更新がMastodonからメールで送信されます。
+    relays_hint_html: さらに、あらかじめ設定されたリレーへの参加を選ぶと、公開投稿をFediverse全体のより多くの人に届けられます。
+    view_relays: リレーを管理
+  relay_preferences:
+    explanation_html: '%{domain}が接続できるリレーの一覧です。<strong>Fediverseのリレーを使うと、公開投稿をより多くの人に届けられます。</strong>リレーへの参加を選ぶと、あなたの<strong>公開</strong>投稿がリレーに共有され、そこからさらに配信されることがあります。それ以外の公開範囲の投稿がリレーに送られることはありません。'
+    opt_in: 共有に参加する
+    relay: リレー
+    title: リレーの設定
+  two_factor_authentication:
+    resume_app_authorization: アプリの認証を再開
+    role_requirement: '%{domain}では、Mastodonを利用する前に二要素認証を設定する必要があります。'
+  user_mailer:
+    sign_in_token:
+      change_password: パスワードを変更
+      details: 'ログイン試行の詳細:'
+      explanation: '長期間利用のなかったアカウントへのログイン試行を検出しました。ご本人の場合は、ログイン確認ページで以下のセキュリティコードを入力してください:'
+      further_actions: '心当たりがない場合は、パスワードを変更し、アカウントの二要素認証を有効にしてください。こちらから設定できます:'
+      further_actions_html: 心当たりがない場合は、すぐに%{action}し、二要素認証を有効にしてアカウントを保護することをおすすめします。
+      subject: ログイン試行の確認
+      title: ログインの試行
+  users:
+    generic_access_help_html: アカウントにアクセスできない場合は、%{email} までお問い合わせください
+    inactive_sign_in_confirmation: しばらくログインしていなかったため、ご本人確認のためにメールアドレスへセキュリティコードを送信しました。
+    inactive_sign_in_title: セキュリティコードを確認してください
+  webauthn_credentials:
+    nickname: ニックネーム
