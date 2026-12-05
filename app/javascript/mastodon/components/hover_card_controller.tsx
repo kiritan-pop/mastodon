@@ -98,7 +98,10 @@ export const HoverCardController: React.FC = () => {
           return;
         }
 
-        const anchor = findHoverCardAnchor(target);
+        // Anchors inside the hover card must not re-anchor the card to itself
+        const foundAnchor = findHoverCardAnchor(target);
+        const anchor =
+          foundAnchor && !isInsideHoverCard(foundAnchor) ? foundAnchor : null;
 
         // We've entered an anchor
         if (anchor) {
