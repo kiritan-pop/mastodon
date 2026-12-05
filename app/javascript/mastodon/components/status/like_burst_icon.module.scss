@@ -2,6 +2,12 @@
   overflow: visible;
 }
 
+.likeButton {
+  :global([data-color-scheme='kiritan']) & {
+    --color-text-brand: var(--color-text-favourite-highlight);
+  }
+}
+
 .paw {
   transform-box: fill-box;
   transform-origin: center;

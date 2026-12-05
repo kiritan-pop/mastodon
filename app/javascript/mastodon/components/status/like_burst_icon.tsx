@@ -48,7 +48,7 @@ const likeBurstIcon = (weight: 'regular' | 'fill'): IconProp => {
     >
       {title && <title>{title}</title>}
       <g className={classes.paw}>
-        <PawIcon x='28' y='32' width='200' height='200' />
+        <PawIcon x='8' y='12' width='240' height='240' />
       </g>
       <circle
         className={classes.ring}

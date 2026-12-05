@@ -39,6 +39,7 @@ import {
   StatusLikeBurstActiveIcon,
   StatusLikeBurstIcon,
 } from './like_burst_icon';
+import likeBurstClasses from './like_burst_icon.module.scss';
 import classes from './styles.module.scss';
 
 interface StatusActionBarProps {
@@ -139,7 +140,10 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
         onClick={handleLikeClick}
         data-like-burst={likeBurst || undefined}
         onAnimationEnd={handleLikeAnimationEnd}
-        className={classes.actionsButtonGap}
+        className={classNames(
+          classes.actionsButtonGap,
+          likeBurstClasses.likeButton,
+        )}
       >
         {withCounters && <AnimatedNumber value={like.counter ?? 0} />}
       </ToggleButton>
