@@ -20,7 +20,7 @@ import {
 } from '@/mastodon/actions/columns';
 import { submitMarkers } from '@/mastodon/actions/markers';
 import { openModal } from '@/mastodon/actions/modal';
-import { Button } from '@/mastodon/components/button';
+import { Button, IconButton } from '@/mastodon/components/button';
 import { Column } from '@/mastodon/components/column';
 import {
   ColumnHeader,
@@ -80,7 +80,8 @@ const messages = defineMessages({
 const UnreadBar: React.FC<{
   unreadCount: number;
   onMarkAsRead: (() => void) | null;
-}> = ({ unreadCount, onMarkAsRead }) => {
+  onShowAnnouncements: (() => void) | null;
+}> = ({ unreadCount, onMarkAsRead, onShowAnnouncements }) => {
   return (
     <div className={classes.unreadBar}>
       <FormattedMessage
@@ -103,6 +104,19 @@ const UnreadBar: React.FC<{
             defaultMessage='Mark all as read'
           />
         </Button>
+      )}
+      {onShowAnnouncements && (
+        <IconButton
+          icon={NewspaperIcon}
+          onClick={onShowAnnouncements}
+          size='sm'
+          variant='ghost'
+        >
+          <FormattedMessage
+            id='notifications.show_server_announcements'
+            defaultMessage='Show server announcements'
+          />
+        </IconButton>
       )}
     </div>
   );
@@ -277,6 +291,11 @@ export const Notifications: React.FC<{
       <UnreadBar
         unreadCount={unreadNotificationsCount}
         onMarkAsRead={canMarkAsRead ? handleMarkAsRead : null}
+        onShowAnnouncements={
+          hasAnnouncements && !shouldShowAnnouncements
+            ? handleToggleAnnouncements
+            : null
+        }
       />
       <div className={classes.topLinks}>
         <FollowRequestsBanner />

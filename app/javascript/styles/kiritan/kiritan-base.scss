@@ -50,33 +50,6 @@ $kiri-status: ':is(.status-public, .status-unlisted, .status-private, .status-di
   }
 }
 
-.announcements__kiriwrapper {
-  margin: 3px;
-  border-radius: 10px;
-  border: solid 2px var(--color-border-primary);
-
-  &__toggle {
-    width: 100%;
-    justify-content: flex-start;
-    border-radius: 8px;
-  }
-
-  .announcements__root {
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
-  }
-
-  &__badge {
-    margin-inline-start: auto;
-    padding: 0 6px;
-    border-radius: 8px;
-    font-size: 12px;
-    line-height: 18px;
-    color: var(--color-text-on-brand-base);
-    background-color: var(--color-bg-brand-base);
-  }
-}
-
 /* 非公開色分け */
 .status-private {
   background: rgba(180, 55, 132, 20%);

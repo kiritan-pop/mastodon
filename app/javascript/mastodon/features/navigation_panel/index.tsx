@@ -14,7 +14,6 @@ import {
 
 import { Callout } from '@/mastodon/components/callout/redesign';
 import { FOCUS_TARGET } from '@/mastodon/components/navigation_focus_target';
-import { AnnouncementsKiriWrapper } from '@/mastodon/features/compose/components/announcements_kiri_wrapper';
 import { useScrollSensor } from '@/mastodon/hooks/useScrollSensor';
 import { useIdentity } from '@/mastodon/identity_context';
 import { disabledAccountId, trendsEnabled } from '@/mastodon/initial_state';
@@ -147,7 +146,6 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
       {signedIn && (
         <>
           {transientSingleColumn && <TransientSingleColumnCallout />}
-          <AnnouncementsKiriWrapper />
           <ul className={classes.list}>
             {explore}
             {publicFeeds}
