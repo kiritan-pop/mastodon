@@ -51,6 +51,17 @@
   flex-shrink: 0;
 }
 
+.itemEmojiIcon {
+  width: var(--space-10);
+  height: var(--space-10);
+
+  :global(.emojione) {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+  }
+}
+
 .itemHashUses {
   color: var(--color-text-tertiary);
   margin-inline-start: auto;

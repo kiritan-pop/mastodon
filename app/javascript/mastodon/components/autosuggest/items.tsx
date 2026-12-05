@@ -86,7 +86,7 @@ const AutosuggestEmoji: React.FC<EmojiSuggestion> = ({ id, native }) => {
   const colons = `:${id}:`;
   return (
     <>
-      <span className={classes.itemIcon}>
+      <span className={classNames(classes.itemIcon, classes.itemEmojiIcon)}>
         <Emoji code={native ?? colons} />
       </span>
 

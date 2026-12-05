@@ -94,7 +94,9 @@ $kiri-status: ':is(.status-public, .status-unlisted, .status-private, .status-di
 #{$kiri-status},
 .announcements__content,
 .display-name,
-.permalink {
+.permalink,
+.hover-card__bio,
+.hover-card__note dd {
   .emojione {
     width: auto !important;
     max-width: 4em !important;

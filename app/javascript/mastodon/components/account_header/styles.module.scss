@@ -253,6 +253,13 @@ $button-fallback-breakpoint: $button-breakpoint + 55px;
 
 .noteContent {
   white-space-collapse: preserve-breaks;
+
+  :global(.emojione) {
+    width: auto;
+    max-width: 4em;
+    height: 1.8em;
+    margin: 0;
+  }
 }
 
 .noteEditButton {

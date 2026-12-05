@@ -4,6 +4,13 @@
   unicode-bidi: plaintext;
   overflow-wrap: anywhere;
 
+  :global(.emojione) {
+    width: auto;
+    max-width: 4em;
+    height: 1.8em;
+    margin: 0;
+  }
+
   p {
     margin-bottom: 20px;
 
