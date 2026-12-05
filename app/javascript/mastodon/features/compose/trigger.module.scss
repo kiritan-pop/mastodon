@@ -78,6 +78,11 @@
       max-height: calc(var(--viewport-height, 100vh) - var(--space-4));
     }
   }
+
+  &[data-fullscreen='false'] .composeForm,
+  &[data-fullscreen='compact'] .composeForm {
+    border: 1px solid var(--color-border-strong);
+  }
 }
 
 .composerMinimized {

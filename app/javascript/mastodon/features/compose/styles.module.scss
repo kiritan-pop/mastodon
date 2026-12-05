@@ -230,6 +230,17 @@ textarea.textarea {
   resize: none;
 }
 
+.sensitiveWrapper:not(:focus-within),
+.textarea:not(:focus-within) {
+  outline: var(--bw-thin) solid
+    color-mix(in oklab, var(--color-border-strong) 35%, transparent);
+  outline-offset: -1px;
+
+  &:hover {
+    outline-color: var(--color-border-strong);
+  }
+}
+
 .textareaMirror {
   visibility: hidden;
   pointer-events: none;

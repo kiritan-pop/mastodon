@@ -49,6 +49,10 @@
 
 .default {
   background-color: var(--color-bg-secondary);
+
+  :global([data-color-scheme='kiritan']) & {
+    background-color: var(--color-bg-brand-soft);
+  }
 }
 
 .subtle {
