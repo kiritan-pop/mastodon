@@ -31,7 +31,7 @@ import { fetchServer, fetchServerTranslationLanguages } from '../../actions/serv
 import { expandHomeTimeline } from '../../actions/timelines';
 import { initialState, forceSingleColumn, me, owner, singleUserMode, trendsEnabled, landingPage, localLiveFeedAccess, disableHoverCards, domain } from '../../initial_state';
 
-import { minimizeComposerToggle, openNewComposer } from '@/mastodon/reducers/slices/composer';
+import { openNewComposer, requestComposerFocus, showComposer } from '@/mastodon/reducers/slices/composer';
 
 import { BundleColumnError } from './components/bundle_column_error';
 import { UploadArea } from './components/upload_area';
@@ -470,7 +470,8 @@ class UI extends PureComponent {
 
   handleHotkeyToggleCompose = e => {
     e.preventDefault();
-    this.props.dispatch(minimizeComposerToggle());
+    this.props.dispatch(showComposer());
+    this.props.dispatch(requestComposerFocus());
   };
 
   handleHotkeyStartNewPost = e => {
