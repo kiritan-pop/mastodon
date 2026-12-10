@@ -28,7 +28,7 @@ import type {
   ApiStatusJSON,
   StatusVisibility,
 } from '@/mastodon/api_types/statuses';
-import { isPersistentComposerLayout } from '@/mastodon/features/compose/kiri_persistent_composer';
+import { shouldKeepComposerOpen } from '@/mastodon/features/compose/kiri_persistent_composer';
 import { countableText } from '@/mastodon/features/compose/util/counter';
 import {
   createAppSelector,
@@ -430,7 +430,7 @@ export const submitComposer = createAppThunk(
 
           dispatch(
             resetComposer({
-              keepOpen: !redirectOnSuccess && isPersistentComposerLayout(),
+              keepOpen: !redirectOnSuccess && shouldKeepComposerOpen(),
             }),
           );
         }),

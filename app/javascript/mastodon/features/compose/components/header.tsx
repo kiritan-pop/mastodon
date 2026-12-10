@@ -2,9 +2,16 @@ import { useCallback } from 'react';
 
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
-import { MinusIcon, XIcon, ArrowSquareUpLeftIcon } from '@phosphor-icons/react';
+import {
+  MinusIcon,
+  PushPinIcon,
+  XIcon,
+  ArrowSquareUpLeftIcon,
+} from '@phosphor-icons/react';
 
-import { IconButton } from '@/mastodon/components/button';
+import { IconButton, ToggleIconButton } from '@/mastodon/components/button';
+import { iconWeight } from '@/mastodon/components/icon';
+import { useViewportSize } from '@/mastodon/hooks/useViewportSize';
 import {
   closeComposer,
   minimizeComposerToggle,
@@ -16,9 +23,13 @@ import {
   useAppSelector,
 } from '@/mastodon/store';
 
+import { isPersistentComposerLayout } from '../kiri_persistent_composer';
+import { useComposerPinned } from '../kiri_persistent_composer_hooks';
 import classes from '../styles.module.scss';
 
 import { selectComposeType } from './selectors';
+
+const PushPinFillIcon = iconWeight(PushPinIcon, 'fill');
 
 const messages = defineMessages({
   postNew: {
@@ -74,6 +85,10 @@ export const ComposeFormHeader: React.FC<{
   const dispatch = useAppDispatch();
   const titleMessage = useAppSelector(selectComposeFormTitle);
   const isMinimized = useAppSelector(selectIsMinimized);
+  const [pinned, togglePinned] = useComposerPinned();
+  const viewport = useViewportSize();
+  const showPin =
+    !noMinimize && !isMinimized && isPersistentComposerLayout(viewport);
 
   const onClose = useCallback(() => {
     dispatch(closeComposer());
@@ -86,6 +101,22 @@ export const ComposeFormHeader: React.FC<{
   return (
     <header className={classes.header} data-composer-drag-handle>
       <h2 id={id}>{intl.formatMessage(titleMessage)}</h2>
+
+      {showPin && (
+        <ToggleIconButton
+          size='sm'
+          variant='ghost'
+          active={pinned}
+          icon={pinned ? PushPinFillIcon : PushPinIcon}
+          onClick={togglePinned}
+          tooltipPlacement='top'
+        >
+          <FormattedMessage
+            id='compose.kiri_pin'
+            defaultMessage='Keep composer open after posting'
+          />
+        </ToggleIconButton>
+      )}
 
       {!noMinimize && (
         <IconButton

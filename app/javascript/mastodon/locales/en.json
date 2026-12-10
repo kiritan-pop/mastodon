@@ -519,6 +519,7 @@
   "compose.hints.missing-alt": "Your attachment is missing alt text.",
   "compose.hints.missing-alt-many": "One or more of your attachments are missing alt text.",
   "compose.hints.too-long": "Post exceeds character maximum",
+  "compose.kiri_pin": "Keep composer open after posting",
   "compose.language.change": "Change language",
   "compose.language.search": "Search languages...",
   "compose.message.placeholder": "Add your recipients and your message.",

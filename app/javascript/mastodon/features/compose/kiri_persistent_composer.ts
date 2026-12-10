@@ -10,12 +10,13 @@ export interface ComposerPosition {
 
 interface PersistedComposerState {
   closed: boolean;
+  pinned: boolean;
   position: ComposerPosition | null;
 }
 
 /**
- * Whether the composer is shown as a non-modal floating panel that stays
- * open after posting (desktop layout only).
+ * Whether the composer is shown as a non-modal floating panel
+ * (desktop layout only).
  */
 export function isPersistentComposerLayout(
   size: { width: number; height: number } = {
@@ -26,6 +27,14 @@ export function isPersistentComposerLayout(
   return (
     size.width >= BREAKPOINTS.openable && size.height >= MIN_PERSISTENT_HEIGHT
   );
+}
+
+/**
+ * Whether a successful post should leave the composer open.
+ * The floating panel stays open only while it is pinned.
+ */
+export function shouldKeepComposerOpen() {
+  return isPersistentComposerLayout() && loadPersistedComposerState().pinned;
 }
 
 function isPosition(value: unknown): value is ComposerPosition {
@@ -47,6 +56,7 @@ export function loadPersistedComposerState(): PersistedComposerState {
     if (typeof parsed === 'object' && parsed !== null) {
       return {
         closed: 'closed' in parsed && parsed.closed === true,
+        pinned: 'pinned' in parsed ? parsed.pinned !== false : true,
         position:
           'position' in parsed && isPosition(parsed.position)
             ? parsed.position
@@ -57,7 +67,7 @@ export function loadPersistedComposerState(): PersistedComposerState {
     // Ignore malformed or unavailable storage.
   }
 
-  return { closed: false, position: null };
+  return { closed: false, pinned: true, position: null };
 }
 
 export function savePersistedComposerState(

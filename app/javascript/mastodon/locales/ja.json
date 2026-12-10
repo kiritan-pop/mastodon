@@ -419,6 +419,7 @@
   "compose.hints.language": "この投稿の言語を{language}に変更しますか？",
   "compose.hints.language.change": "変更",
   "compose.hints.language.dismiss": "却下",
+  "compose.kiri_pin": "投稿後も開いたままにする",
   "compose.hints.missing-alt": "添付に代替テキストがありません。",
   "compose.hints.missing-alt-many": "1つ以上の添付に代替テキストがありません。",
   "compose.language.change": "言語を変更",

@@ -218,6 +218,26 @@ export function usePersistentComposerOpenState({
  * In the persistent layout the composer stays open next to the timeline, so
  * Escape should only close it when the key press happens inside the composer.
  */
+/**
+ * Whether the floating composer stays open after posting. Defaults to pinned
+ * and is remembered per browser.
+ */
+export function useComposerPinned() {
+  const [pinned, setPinned] = useState(
+    () => loadPersistedComposerState().pinned,
+  );
+
+  const togglePinned = useCallback(() => {
+    setPinned((current) => {
+      const next = !current;
+      savePersistedComposerState({ pinned: next });
+      return next;
+    });
+  }, []);
+
+  return [pinned, togglePinned] as const;
+}
+
 export function shouldIgnoreComposerEscape(event: KeyboardEvent) {
   if (!isPersistentComposerLayout()) {
     return false;
