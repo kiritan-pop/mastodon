@@ -13,9 +13,10 @@ import { AvatarGroup } from 'mastodon/components/avatar_group';
 import { Hotkeys } from 'mastodon/components/hotkeys';
 import type { IconProp } from 'mastodon/components/icon';
 import { Icon } from 'mastodon/components/icon';
-import { RelativeTimestamp } from 'mastodon/components/relative_timestamp';
 import { NOTIFICATIONS_GROUP_MAX_AVATARS } from 'mastodon/models/notification_group';
 import { useAppSelector, useAppDispatch } from 'mastodon/store';
+
+import { NotificationGroupLabel } from './notification_group_label';
 
 const AVATAR_SIZE = 28;
 
@@ -125,17 +126,11 @@ export const NotificationGroupWithStatus: React.FC<{
               )}
             </div>
 
-            <h2 className='notification-group__main__header__label'>
-              <span>{label}</span>
-              {timestamp && (
-                <>
-                  <span className='notification-group__main__header__label-separator'>
-                    &middot;
-                  </span>
-                  <RelativeTimestamp timestamp={timestamp} />
-                </>
-              )}
-            </h2>
+            <NotificationGroupLabel
+              label={label}
+              timestamp={timestamp}
+              withSeparator
+            />
           </div>
 
           {statusId && (

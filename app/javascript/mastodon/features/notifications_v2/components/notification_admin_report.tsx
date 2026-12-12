@@ -5,9 +5,10 @@ import classNames from 'classnames';
 import { DisplayName } from '@/mastodon/components/display_name';
 import FlagIcon from '@/material-icons/400-24px/flag-fill.svg?react';
 import { Icon } from 'mastodon/components/icon';
-import { RelativeTimestamp } from 'mastodon/components/relative_timestamp';
 import type { NotificationGroupAdminReport } from 'mastodon/models/notification_group';
 import { useAppSelector } from 'mastodon/store';
+
+import { NotificationGroupLabel } from './notification_group_label';
 
 // This needs to be kept in sync with app/models/report.rb
 const messages = defineMessages({
@@ -104,10 +105,10 @@ export const NotificationAdminReport: React.FC<{
 
       <div className='notification-group__main'>
         <div className='notification-group__main__header'>
-          <h2 className='notification-group__main__header__label'>
-            {message}
-            <RelativeTimestamp timestamp={report.created_at} />
-          </h2>
+          <NotificationGroupLabel
+            label={message}
+            timestamp={report.created_at}
+          />
         </div>
 
         {report.comment.length > 0 && (

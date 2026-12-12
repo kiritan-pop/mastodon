@@ -7382,9 +7382,11 @@ noscript {
       }
 
       &__label {
+        --notification-label-gap: 8px;
+
         display: flex;
         flex-wrap: wrap;
-        gap: 2px 8px;
+        gap: 2px var(--notification-label-gap);
         font-size: 15px;
         line-height: 22px;
         color: var(--color-text-secondary);
@@ -7405,8 +7407,51 @@ noscript {
 
         @container (width < 350px) {
           time,
-          &-separator {
+          &-separator,
+          &-time {
             display: none;
+          }
+        }
+
+        // Keep the timestamp on the label's first line. The message gives up
+        // space first, and a timestamp wider than the row ellipsizes instead
+        // of overflowing.
+        &--single-line {
+          @container (width >= 350px) {
+            flex-wrap: nowrap;
+            align-items: baseline;
+            min-inline-size: 0;
+            overflow: hidden;
+          }
+        }
+
+        &--single-line &-text {
+          @container (width >= 350px) {
+            flex: 1 1 auto;
+            min-inline-size: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+
+        &--single-line &-time {
+          @container (width >= 350px) {
+            display: inline-flex;
+            flex: none;
+            align-items: baseline;
+            column-gap: var(--notification-label-gap);
+            max-inline-size: calc(100% - var(--notification-label-gap));
+            min-inline-size: 0;
+            overflow: hidden;
+            white-space: nowrap;
+
+            time {
+              min-inline-size: 0;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
           }
         }
       }
