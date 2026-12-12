@@ -48,4 +48,14 @@
     border: var(--outline-focus-default);
     border-radius: var(--radius-2);
   }
+
+  @media (width > $mobile-menu-breakpoint) {
+    // The column's 360–400px width stays the preferred size. Leftover
+    // space is shared equally up to a readable maximum, and columns do
+    // not shrink, so a narrow viewport or many columns still scroll.
+    :global(.layout-multiple-columns) & > :global([data-column-root]) {
+      flex: 1 0 auto;
+      max-width: 640px;
+    }
+  }
 }
