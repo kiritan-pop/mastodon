@@ -157,7 +157,8 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
 export const StatusReblogButton: React.FC<{
   statusId: string;
   children: React.ReactNode;
-}> = ({ statusId, children }) => {
+  className?: string;
+}> = ({ statusId, children, className }) => {
   const { boost, quote } = useStatusIcons(statusId);
 
   const isBoosted = !!boost.active;
@@ -214,7 +215,7 @@ export const StatusReblogButton: React.FC<{
         leadingIcon={boost.icon}
         disabled={boost.disabled}
         onClick={boost.action}
-        className={boostSpin ? classes.boostSpin : undefined}
+        className={classNames(className, boostSpin && classes.boostSpin)}
         onAnimationEnd={handleBoostAnimationEnd}
       >
         {children}
