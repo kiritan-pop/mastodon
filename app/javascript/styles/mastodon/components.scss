@@ -2345,7 +2345,7 @@ a.status-card {
 
   &:is(button) {
     &:hover {
-      background: var(--color-bg-secondary);
+      background: var(--color-bg-highlight);
     }
 
     &:focus-visible {
