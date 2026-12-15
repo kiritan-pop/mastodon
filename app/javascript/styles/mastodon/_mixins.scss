@@ -246,15 +246,15 @@
   }
 }
 
-@mixin message-background() {
+@mixin message-background($color: var(--color-border-brand), $pseudo: before) {
   position: relative;
 
-  &::before {
+  &::#{$pseudo} {
     content: '';
     mask-repeat: repeat;
     mask-image: url('@/images/composer_message.svg');
     mask-size: 311.36px auto;
-    background-color: var(--color-border-brand);
+    background-color: $color;
     opacity: 0.15;
     position: absolute;
     bottom: 0;

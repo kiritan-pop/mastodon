@@ -1,3 +1,5 @@
+@use '../mastodon/mixins';
+
 // きりたん丼共通：テーマに関係なく適用されるもの
 
 .account__avatar {
@@ -53,11 +55,15 @@ $kiri-status: ':is(.status-public, .status-unlisted, .status-private, .status-di
 /* 非公開色分け */
 .status-private {
   background: rgba(180, 55, 132, 20%);
+
+  @include mixins.message-background($color: rgb(180, 55, 132), $pseudo: after);
 }
 
 /* 未収載色分け */
 .status-unlisted {
   background: rgba(36, 190, 56, 20%);
+
+  @include mixins.message-background($color: rgb(36, 190, 56), $pseudo: after);
 }
 
 /* ダイレクト */
