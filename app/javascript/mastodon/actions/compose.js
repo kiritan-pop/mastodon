@@ -178,8 +178,9 @@ export function directCompose(account) {
 }
 
 /**
- * @param {string | ((status: any) => void) | null} [visOrSuccessCallback]
- * @param {((status: any) => void) | null} [successCallback]
+ * @typedef {import('../api_types/statuses').ApiStatusJSON} ApiStatusJSON
+ * @param {string | ((status: ApiStatusJSON) => void) | null} [visOrSuccessCallback]
+ * @param {((status: ApiStatusJSON) => void) | null} [successCallback]
  */
 export function submitCompose(visOrSuccessCallback = null, successCallback = null) {
   let visibilityOverride = null;
