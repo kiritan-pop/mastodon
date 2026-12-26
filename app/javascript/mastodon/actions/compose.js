@@ -672,13 +672,8 @@ export function selectComposeSuggestion(position, token, suggestion, path) {
       startPosition = position - 1;
     } else if (suggestion.type === 'account') {
       const acct = getState().getIn(['accounts', suggestion.id, 'acct']);
-      if (token[0] === ':') {
-        completion    = `@${acct}:`;
-        startPosition = position;
-      } else {
-        completion    = `@${acct}`;
-        startPosition = position - 1;
-      }
+      completion    = token[0] === ':' ? `:@${acct}:` : `@${acct}`;
+      startPosition = position - 1;
     }
 
     // We don't want to replace hashtags that vary only in case due to accessibility, but we need to fire off an event so that
