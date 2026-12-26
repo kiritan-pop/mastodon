@@ -191,7 +191,8 @@
 
 .sensitive,
 .textarea,
-.textareaMirror {
+.textareaMirror,
+.textareaEditor {
   @include mixins.type-body;
 
   // Prevent automatic page zoom in Safari when focusing
@@ -199,6 +200,14 @@
   @media (width <= #{variables.$mobile-menu-breakpoint}) {
     font-size: var(--fs-16);
   }
+}
+
+// The font only covers the characters which are used in place of custom emoji.
+.textarea,
+.textareaMirror,
+.textareaEditor {
+  font-family: kiri-emoji-blank, var(--font-body);
+  text-rendering: inherit; // Only some browsers reset this for text areas.
 }
 
 .textarea {

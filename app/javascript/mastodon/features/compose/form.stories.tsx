@@ -42,6 +42,29 @@ type Story = StoryObj<typeof meta>;
 
 export const Post: Story = {};
 
+export const CustomEmoji: Story = {
+  parameters: {
+    state: {
+      compose: {
+        text: 'Hello :custom::sob: 😭\nきりたん丼:custom:です :unknown: 12:34:56',
+      },
+      emojis: {
+        custom: {
+          custom: {
+            url: '/custom-emoji/logo.svg',
+            static_url: '/custom-emoji/logo.svg',
+          },
+          sob: {
+            url: '/emoji/1f62d.svg',
+            static_url: '/emoji/1f62d.svg',
+          },
+        },
+        customLoaded: true,
+      },
+    },
+  },
+};
+
 export const PostPending: Story = {
   parameters: {
     state: {

@@ -25,6 +25,7 @@ import { ComposeSensitiveField } from './components/sensitive';
 import { ComposeSettingsMenu } from './components/settings';
 import { ComposeTextarea } from './components/textarea';
 import { ComposeVisibility } from './components/visibility';
+import { toComposeTextOffset } from './kiri_compose_emoji';
 import { shouldIgnoreComposerEscape } from './kiri_persistent_composer_hooks';
 import classes from './styles.module.scss';
 
@@ -167,7 +168,10 @@ function useComposeHandlers({
 
   const onEmojiPick: OnEmojiPick = useCallback(
     (emoji) => {
-      const position = getComposerTextarea()?.selectionStart ?? 0;
+      const textArea = getComposerTextarea();
+      const position = textArea
+        ? toComposeTextOffset(textArea.value, textArea.selectionStart)
+        : 0;
       const beforePosition = text[position - 1];
       const needsSpace =
         'custom' in emoji &&

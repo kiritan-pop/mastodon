@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useId, useRef } from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
@@ -32,8 +32,17 @@ import {
   useAppSelector,
 } from '@/mastodon/store';
 
+import {
+  decodeComposeEmoji,
+  findDisplayedEmoji,
+  toComposeDisplayOffset,
+  toComposeTextOffset,
+} from '../kiri_compose_emoji';
+import { useComposeEmoji } from '../kiri_compose_emoji_hooks';
 import classes from '../styles.module.scss';
 
+import { EmojiOverlay } from './kiri_emoji_overlay';
+import emojiClasses from './kiri_emoji_overlay.module.scss';
 import {
   selectComposeHasAttachments,
   selectComposeType,
@@ -62,6 +71,11 @@ type ComposeTextareaProps = Omit<
   | 'onDrop'
   | 'onChange'
   | 'onKeyDown'
+  | 'onCompositionStart'
+  | 'onCompositionEnd'
+  | 'onCopy'
+  | 'onCut'
+  | 'onDragStart'
 > & { beforeTextArea?: React.ReactNode };
 
 const selectComposeTextState = createAppSelector(
@@ -78,6 +92,7 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
   disabled,
   children,
   beforeTextArea,
+  'aria-describedby': describedBy,
   ...props
 }) => {
   const intl = useIntl();
@@ -94,15 +109,26 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
   // Suggestion logic
   const onSuggestionFetch = useCallback(
     (token: string) => {
-      dispatch(fetchComposeSuggestions(token));
+      dispatch(fetchComposeSuggestions(decodeComposeEmoji(token)));
     },
     [dispatch],
   );
 
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
   const onSuggestion: OnSuggestionSelect = useCallback(
     (tokenStart, token, suggestion) => {
+      // The token start is off by one, as it doesn't include the @, : or #.
+      const textTokenStart =
+        toComposeTextOffset(textAreaRef.current?.value ?? '', tokenStart - 1) +
+        1;
       dispatch(
-        selectComposeSuggestion(tokenStart, token, suggestion, ['text']),
+        selectComposeSuggestion(
+          textTokenStart,
+          decodeComposeEmoji(token),
+          suggestion,
+          ['text'],
+        ),
       );
     },
     [dispatch],
@@ -113,7 +139,23 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
   }, [dispatch]);
 
   const suggestions = useAppSelector(selectSuggestions);
-  const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
+  const isVertical = VERTICAL_LANG_CODES.includes(lang);
+  const {
+    value,
+    readInput,
+    onImageError,
+    textAreaProps: emojiProps,
+  } = useComposeEmoji({
+    text,
+    disabled: isVertical,
+    textAreaRef,
+    onReplace: onSuggestionClear,
+  });
+  const emojiDescriptionId = useId();
+  const emojiDescription = findDisplayedEmoji(value)
+    .map(({ shortcode }) => `:${shortcode}:`)
+    .join(' ');
 
   // Applies a focus/selection requested from elsewhere (e.g. reply, mention) once this textarea exists,
   // which also covers it not being mounted yet when the request was made (it's lazy-loaded).
@@ -124,8 +166,12 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
     }
 
     const { selection } = pendingFocus;
-    if (selection) {
-      textAreaRef.current?.setSelectionRange(selection.start, selection.end);
+    const textArea = textAreaRef.current;
+    if (selection && textArea) {
+      textArea.setSelectionRange(
+        toComposeDisplayOffset(textArea.value, selection.start),
+        toComposeDisplayOffset(textArea.value, selection.end),
+      );
     }
     textAreaRef.current?.focus({ preventScroll: true });
     dispatch(clearComposerFocusRequest());
@@ -134,11 +180,12 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
   const {
     onTextChange,
     mirror,
+    getToken,
     sourceProps: fullSourceProps,
     suggestProps,
   } = useAutosuggestFloatingMenu({
     suggestions,
-    text,
+    text: value,
     lang,
     className: classes.textareaMirror,
     sourceRef: textAreaRef,
@@ -147,16 +194,24 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
     onClear: onSuggestionClear,
   });
 
+  // Results may still arrive after the shortcode has been replaced by its emoji.
+  const hasSuggestions = suggestions.length > 0;
+  useEffect(() => {
+    if (hasSuggestions && getToken().token === null) {
+      onSuggestionClear();
+    }
+  }, [getToken, hasSuggestions, onSuggestionClear]);
+
   const { onScroll, ...sourceProps } = fullSourceProps;
 
   // Update the composer text and trigger suggestions.
   const onChange: React.ChangeEventHandler<HTMLTextAreaElement> = useCallback(
     (event) => {
-      dispatch(changeCompose(event.target.value));
+      dispatch(changeCompose(readInput(event.target)));
       dispatch(clearComposerErrors(['empty', 'too-long']));
       onTextChange(event);
     },
-    [dispatch, onTextChange],
+    [dispatch, onTextChange, readInput],
   );
 
   const onPasteOrDrop = useCallback(
@@ -176,7 +231,7 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
     tolerance: 10,
   });
 
-  const textAreaProps = mergeProps(props, sourceProps);
+  const textAreaProps = mergeProps(props, sourceProps, emojiProps);
 
   return (
     <div
@@ -186,26 +241,39 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
     >
       {beforeTextArea}
 
-      <TextArea
-        {...textAreaProps}
-        dir='auto'
-        id={COMPOSER_TEXTAREA_ID}
-        className={classNames(className, classes.textarea)}
-        autoSize={!VERTICAL_LANG_CODES.includes(lang)}
-        ref={textAreaRef}
-        value={text}
-        placeholder={intl.formatMessage(
-          type === 'message'
-            ? messages.messagePlaceholder
-            : messages.placeholder,
-        )}
-        disabled={disabled || isSubmitting}
-        onDrop={onPasteOrDrop}
-        onPaste={onPasteOrDrop}
-        onChange={onChange}
-        aria-required={!hasAttachments}
-        aria-invalid={hasErrors}
-      />
+      <div className={classNames(classes.textareaEditor, emojiClasses.editor)}>
+        <TextArea
+          {...textAreaProps}
+          dir='auto'
+          id={COMPOSER_TEXTAREA_ID}
+          className={classNames(className, classes.textarea)}
+          autoSize={!isVertical}
+          ref={textAreaRef}
+          value={value}
+          placeholder={intl.formatMessage(
+            type === 'message'
+              ? messages.messagePlaceholder
+              : messages.placeholder,
+          )}
+          disabled={disabled || isSubmitting}
+          onDrop={onPasteOrDrop}
+          onPaste={onPasteOrDrop}
+          onChange={onChange}
+          aria-describedby={classNames(
+            describedBy,
+            emojiDescription && emojiDescriptionId,
+          )}
+          aria-required={!hasAttachments}
+          aria-invalid={hasErrors}
+        />
+
+        <EmojiOverlay value={value} lang={lang} onImageError={onImageError} />
+      </div>
+
+      {/* Screen readers can't make sense of the characters used for emoji. */}
+      <span id={emojiDescriptionId} hidden>
+        {emojiDescription}
+      </span>
 
       {mirror}
 

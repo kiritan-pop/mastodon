@@ -28,6 +28,7 @@ import type {
   ApiStatusJSON,
   StatusVisibility,
 } from '@/mastodon/api_types/statuses';
+import { decodeComposeEmoji } from '@/mastodon/features/compose/kiri_compose_emoji';
 import { shouldKeepComposerOpen } from '@/mastodon/features/compose/kiri_persistent_composer';
 import { countableText } from '@/mastodon/features/compose/util/counter';
 import {
@@ -344,7 +345,10 @@ export const submitComposer = createAppThunk(
         } = {},
     { getState, dispatch },
   ) => {
-    const textareaValue = getComposerTextarea()?.value;
+    // The textarea contains placeholder characters instead of custom emoji.
+    const textareaValue = decodeComposeEmoji(
+      getComposerTextarea()?.value ?? '',
+    );
     if (
       textareaValue &&
       (getState().compose.get('text') as string) !== textareaValue

@@ -1,0 +1,12 @@
+// Reserves the space for custom emoji inside the composer's textarea.
+// All 4096 characters are blank and 1.4em wide. The range has to match
+// features/compose/kiri_compose_emoji.ts.
+@font-face {
+  font-family: kiri-emoji-blank;
+  src: url('../../fonts/kiri-emoji-blank/kiri-emoji-blank.woff2')
+    format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+10E000-10EFFF;
+}
