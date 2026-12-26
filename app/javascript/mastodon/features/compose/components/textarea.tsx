@@ -143,6 +143,7 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
   const isVertical = VERTICAL_LANG_CODES.includes(lang);
   const {
     value,
+    emojis,
     readInput,
     onImageError,
     textAreaProps: emojiProps,
@@ -195,12 +196,20 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
   });
 
   // Results may still arrive after the shortcode has been replaced by its emoji.
-  const hasSuggestions = suggestions.length > 0;
+  // Selecting one of them would then overwrite unrelated text.
   useEffect(() => {
-    if (hasSuggestions && getToken().token === null) {
+    if (suggestions.length === 0) {
+      return;
+    }
+    const { token, startPosition } = getToken();
+    const tokenStart = startPosition - 1;
+    if (
+      token === null ||
+      !textAreaRef.current?.value.startsWith(token, tokenStart)
+    ) {
       onSuggestionClear();
     }
-  }, [getToken, hasSuggestions, onSuggestionClear]);
+  }, [getToken, onSuggestionClear, suggestions]);
 
   const { onScroll, ...sourceProps } = fullSourceProps;
 
@@ -267,7 +276,12 @@ export const ComposeTextarea: React.FC<ComposeTextareaProps> = ({
           aria-invalid={hasErrors}
         />
 
-        <EmojiOverlay value={value} lang={lang} onImageError={onImageError} />
+        <EmojiOverlay
+          value={value}
+          emojis={emojis}
+          lang={lang}
+          onImageError={onImageError}
+        />
       </div>
 
       {/* Screen readers can't make sense of the characters used for emoji. */}

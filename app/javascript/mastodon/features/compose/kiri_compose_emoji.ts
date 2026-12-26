@@ -1,5 +1,5 @@
 /**
- * Shows custom emoji as images inside the composer's textarea.
+ * Shows custom and profile emoji as images inside the composer's textarea.
  *
  * A textarea can only hold text, so every known `:shortcode:` is displayed as a
  * single private use character. A dedicated font renders those characters as
@@ -15,9 +15,16 @@ const FIRST_CODE_POINT = 0x10e000;
 const MAX_EMOJIS = 0x1000;
 const DISPLAY_CHAR_REGEX = /[\u{10E000}-\u{10EFFF}]/gu;
 
-// Same as SCAN_RE in app/models/custom_emoji.rb, except for the exclusion of
-// time-like strings. That needs a lookbehind, which iOS 15 doesn't support.
-const SHORTCODE_REGEX = /:([a-zA-Z0-9_]{2,}):/g;
+// Same as SCAN_RE in app/models/custom_emoji.rb and, for profile emoji,
+// app/lib/friends/profile_emoji/emoji.rb. The conditions for the surrounding
+// text are checked separately, as iOS 15 doesn't support lookbehinds.
+const CUSTOM_SHORTCODE = '[a-zA-Z0-9_]{2,}';
+const PROFILE_SHORTCODE =
+  '@[a-zA-Z0-9_]+(?:[.-]+[a-zA-Z0-9_]+)*(?:@[a-zA-Z0-9.-]+[a-zA-Z0-9])?';
+const SHORTCODE_REGEX = new RegExp(
+  `:(${CUSTOM_SHORTCODE}|${PROFILE_SHORTCODE}):`,
+  'g',
+);
 
 const charByShortcode = new Map<string, string>();
 const shortcodeByChar = new Map<string, string>();
@@ -44,28 +51,62 @@ function isInsideTime(text: string, start: number, end: number) {
   );
 }
 
+/** Whether there is a digit, including full-width ones, right next to it. */
+function isNextToDigit(text: string, start: number, end: number) {
+  return (
+    /\p{Nd}$/u.test(text.slice(Math.max(0, start - 2), start)) ||
+    /^\p{Nd}/u.test(text.slice(end, end + 2))
+  );
+}
+
+/** Profile emoji show the avatar of an account: `:@user:`, `:@user@domain:`. */
+export function isProfileShortcode(shortcode: string) {
+  return shortcode.startsWith('@');
+}
+
+function findShortcodes(text: string) {
+  const regex = new RegExp(SHORTCODE_REGEX);
+  const found: { start: number; end: number; shortcode: string }[] = [];
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(text))) {
+    const [code, shortcode = ''] = match;
+    const start = match.index;
+    const end = start + code.length;
+    const isExcluded = isProfileShortcode(shortcode)
+      ? isNextToDigit(text, start, end)
+      : isInsideTime(text, start, end);
+
+    if (isExcluded) {
+      regex.lastIndex = start + 1;
+    } else {
+      found.push({ start, end, shortcode });
+    }
+  }
+
+  return found;
+}
+
+/** Lists the profile emoji within text with shortcodes, without duplicates. */
+export function findProfileShortcodes(text: string) {
+  const shortcodes = findShortcodes(text)
+    .map(({ shortcode }) => shortcode)
+    .filter(isProfileShortcode);
+  return Array.from(new Set(shortcodes));
+}
+
 /** Converts text with shortcodes to what the textarea should contain. */
 export function encodeComposeEmoji(
   text: string,
   isAvailable: (shortcode: string) => boolean,
 ) {
-  const regex = new RegExp(SHORTCODE_REGEX);
   let display = '';
   let lastIndex = 0;
-  let match: RegExpExecArray | null;
 
-  while ((match = regex.exec(text))) {
-    const [code, shortcode = ''] = match;
-    const end = match.index + code.length;
-
-    if (isInsideTime(text, match.index, end)) {
-      regex.lastIndex = match.index + 1;
-      continue;
-    }
-
+  for (const { start, end, shortcode } of findShortcodes(text)) {
     const char = isAvailable(shortcode) ? shortcodeToChar(shortcode) : null;
     if (char) {
-      display += text.slice(lastIndex, match.index) + char;
+      display += text.slice(lastIndex, start) + char;
       lastIndex = end;
     }
   }

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { accountFactoryImmutable } from '@/testing/factories';
+
 import { ComposeForm } from './form';
 
 const meta = {
@@ -42,24 +44,55 @@ type Story = StoryObj<typeof meta>;
 
 export const Post: Story = {};
 
+const emojis = {
+  custom: {
+    custom: {
+      url: '/custom-emoji/logo.svg',
+      static_url: '/custom-emoji/logo.svg',
+    },
+    sob: {
+      url: '/emoji/1f62d.svg',
+      static_url: '/emoji/1f62d.svg',
+    },
+  },
+  customLoaded: true,
+};
+
 export const CustomEmoji: Story = {
   parameters: {
     state: {
       compose: {
         text: 'Hello :custom::sob: 😭\nきりたん丼:custom:です :unknown: 12:34:56',
       },
-      emojis: {
-        custom: {
-          custom: {
-            url: '/custom-emoji/logo.svg',
-            static_url: '/custom-emoji/logo.svg',
-          },
-          sob: {
-            url: '/emoji/1f62d.svg',
-            static_url: '/emoji/1f62d.svg',
-          },
-        },
-        customLoaded: true,
+      emojis,
+    },
+  },
+};
+
+export const ProfileEmoji: Story = {
+  parameters: {
+    state: {
+      compose: {
+        text: 'Hello :@admin::custom: 😭\nきりたん丼:@Remote.User@example.com:です 1:@admin:',
+      },
+      emojis,
+      accounts: {
+        '1': accountFactoryImmutable({
+          id: '1',
+          acct: 'admin',
+          avatar: '/custom-emoji/logo.svg',
+          avatar_static: '/custom-emoji/logo.svg',
+        }),
+        '2': accountFactoryImmutable({
+          id: '2',
+          acct: 'remote.user@example.com',
+          avatar: '/emoji/1f62d.svg',
+          avatar_static: '/emoji/1f62d.svg',
+        }),
+      },
+      accounts_map: {
+        admin: '1',
+        'remote.user@example.com': '2',
       },
     },
   },

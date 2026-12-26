@@ -1,9 +1,9 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { autoPlayGif } from '@/mastodon/initial_state';
-import { useAppSelector } from '@/mastodon/store';
 
 import { DISPLAY_CHAR_LENGTH, findDisplayedEmoji } from '../kiri_compose_emoji';
+import type { ComposeEmojiImages } from '../kiri_profile_emoji_hooks';
 
 import classes from './kiri_emoji_overlay.module.scss';
 
@@ -18,12 +18,13 @@ interface EmojiPosition {
 interface EmojiOverlayProps {
   /** Contents of the textarea, with emoji as private use characters. */
   value: string;
+  emojis: ComposeEmojiImages;
   lang: string;
   onImageError: (shortcode: string) => void;
 }
 
 /**
- * Draws custom emoji on top of the blank characters in the composer's textarea.
+ * Draws custom and profile emoji on top of the blank characters in the composer's textarea.
  * The parent has to have the same typography as the textarea.
  *
  * The text is repeated as a single, invisible text node to find out where the
@@ -32,10 +33,10 @@ interface EmojiOverlayProps {
  */
 export const EmojiOverlay: React.FC<EmojiOverlayProps> = ({
   value,
+  emojis: images,
   lang,
   onImageError,
 }) => {
-  const customEmojis = useAppSelector((state) => state.emojis.custom);
   const emojis = useMemo(() => findDisplayedEmoji(value), [value]);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -99,7 +100,7 @@ export const EmojiOverlay: React.FC<EmojiOverlayProps> = ({
         {value}
       </span>
       {positions.map(({ shortcode, ...style }, index) => {
-        const emoji = customEmojis[shortcode];
+        const emoji = images[shortcode];
         return (
           emoji && (
             <EmojiImage

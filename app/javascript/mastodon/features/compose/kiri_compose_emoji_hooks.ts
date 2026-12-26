@@ -7,14 +7,26 @@ import {
   useState,
 } from 'react';
 
+import { useStore } from 'react-redux';
+
 import { useAppSelector } from '@/mastodon/store';
+import type { RootState } from '@/mastodon/store';
 
 import {
   decodeComposeEmoji,
   encodeComposeEmoji,
+  isProfileShortcode,
   toComposeDisplayOffset,
   toComposeTextOffset,
 } from './kiri_compose_emoji';
+import {
+  selectProfileEmoji,
+  useProfileEmojis,
+} from './kiri_profile_emoji_hooks';
+import type {
+  ComposeEmojiImage,
+  ComposeEmojiImages,
+} from './kiri_profile_emoji_hooks';
 
 const FONT = '16px kiri-emoji-blank';
 
@@ -40,13 +52,14 @@ interface UseComposeEmojiOptions {
   text: string;
   disabled: boolean;
   textAreaRef: React.RefObject<HTMLTextAreaElement | null>;
-  /** Called when text that was just typed turned into an emoji. */
+  /** Called when shortcodes turned into emoji (or back) after being typed. */
   onReplace: () => void;
 }
 
 /**
- * Displays custom emoji in the composer's textarea as private use characters,
- * see kiri_compose_emoji.ts. Falls back to shortcodes if they can't be shown.
+ * Displays custom and profile emoji in the composer's textarea as private use
+ * characters, see kiri_compose_emoji.ts. Falls back to shortcodes if they can't
+ * be shown.
  */
 export function useComposeEmoji({
   text,
@@ -54,7 +67,13 @@ export function useComposeEmoji({
   textAreaRef,
   onReplace,
 }: UseComposeEmojiOptions) {
+  const store = useStore<RootState>();
   const customEmojis = useAppSelector((state) => state.emojis.custom);
+  const profileEmojis = useProfileEmojis(text, disabled);
+  const emojis = useMemo<ComposeEmojiImages>(
+    () => ({ ...customEmojis, ...profileEmojis }),
+    [customEmojis, profileEmojis],
+  );
   const [isFontLoaded, setIsFontLoaded] = useState(false);
   const [failed, setFailed] = useState<readonly string[]>([]);
 
@@ -70,47 +89,77 @@ export function useComposeEmoji({
     };
   }, []);
 
-  const latestIsAvailable = useCallback(
-    (shortcode: string) =>
-      isFontLoaded &&
-      !disabled &&
-      !!customEmojis[shortcode]?.url &&
-      !failed.includes(shortcode),
-    [customEmojis, disabled, failed, isFontLoaded],
+  const canShow = useCallback(
+    (shortcode: string, emoji: ComposeEmojiImage | undefined) =>
+      isFontLoaded && !disabled && !!emoji?.url && !failed.includes(shortcode),
+    [disabled, failed, isFontLoaded],
   );
-
-  // Changing which emoji can be shown alters the textarea without any user input,
-  // which would move the caret to the end. So remember where it was beforehand.
-  const [isAvailable, setIsAvailable] = useState(() => latestIsAvailable);
-  const caretRef = useRef<{ start: number; end: number } | null>(null);
-  useEffect(() => {
-    const textArea = textAreaRef.current;
-    if (textArea && document.activeElement === textArea) {
-      caretRef.current = {
-        start: toComposeTextOffset(textArea.value, textArea.selectionStart),
-        end: toComposeTextOffset(textArea.value, textArea.selectionEnd),
-      };
-    }
-    // The additional render is needed to read the caret before the value changes.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsAvailable(() => latestIsAvailable);
-  }, [latestIsAvailable, textAreaRef]);
-
-  useLayoutEffect(() => {
-    const textArea = textAreaRef.current;
-    const caret = caretRef.current;
-    caretRef.current = null;
-    if (textArea && caret) {
-      textArea.setSelectionRange(
-        toComposeDisplayOffset(textArea.value, caret.start),
-        toComposeDisplayOffset(textArea.value, caret.end),
-      );
-    }
-  }, [isAvailable, textAreaRef]);
+  const latestIsAvailable = useCallback(
+    (shortcode: string) => canShow(shortcode, emojis[shortcode]),
+    [canShow, emojis],
+  );
 
   // While an IME is composing, the textarea has to be left exactly as it is.
   const isComposingRef = useRef(false);
   const [composingValue, setComposingValue] = useState<string | null>(null);
+
+  // Whoever changes the text also takes care of the caret, so which emoji can be
+  // shown is updated right away in that case.
+  const [applied, setApplied] = useState({
+    text,
+    isAvailable: latestIsAvailable,
+  });
+  if (applied.text !== text) {
+    setApplied({ text, isAvailable: latestIsAvailable });
+  }
+  const { isAvailable } = applied;
+
+  // Otherwise (e.g. an account was loaded) the textarea changes without any user
+  // input, which would move the caret to the end. So remember where it was.
+  const previousRef = useRef<{
+    value: string;
+    caret: { start: number; end: number } | null;
+  } | null>(null);
+  useEffect(() => {
+    if (isAvailable === latestIsAvailable) {
+      return;
+    }
+
+    const textArea = textAreaRef.current;
+    if (textArea && !isComposingRef.current) {
+      const { value, selectionStart, selectionEnd } = textArea;
+      previousRef.current = {
+        value,
+        caret:
+          document.activeElement === textArea
+            ? {
+                start: toComposeTextOffset(value, selectionStart),
+                end: toComposeTextOffset(value, selectionEnd),
+              }
+            : null,
+      };
+    }
+    // The additional render is needed to read the caret before the value changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setApplied((current) => ({ ...current, isAvailable: latestIsAvailable }));
+  }, [isAvailable, latestIsAvailable, textAreaRef]);
+
+  useLayoutEffect(() => {
+    const textArea = textAreaRef.current;
+    const previous = previousRef.current;
+    previousRef.current = null;
+    if (!textArea || !previous || textArea.value === previous.value) {
+      return;
+    }
+
+    if (previous.caret) {
+      textArea.setSelectionRange(
+        toComposeDisplayOffset(textArea.value, previous.caret.start),
+        toComposeDisplayOffset(textArea.value, previous.caret.end),
+      );
+    }
+    onReplace();
+  }, [isAvailable, onReplace, textAreaRef]);
 
   const encoded = useMemo(
     () => encodeComposeEmoji(text, isAvailable),
@@ -126,9 +175,18 @@ export function useComposeEmoji({
   const replaceShortcodes = useCallback(
     (textArea: HTMLTextAreaElement) => {
       const { value, selectionStart, selectionEnd } = textArea;
+      const state = store.getState();
+      // Reads from the store, as profile emoji that were just typed aren't part
+      // of the current text yet.
       const newValue = encodeComposeEmoji(
         decodeComposeEmoji(value),
-        isAvailable,
+        (shortcode) =>
+          canShow(
+            shortcode,
+            isProfileShortcode(shortcode)
+              ? selectProfileEmoji(state, shortcode)
+              : state.emojis.custom[shortcode],
+          ),
       );
       if (newValue === value) {
         return false;
@@ -143,7 +201,7 @@ export function useComposeEmoji({
       );
       return true;
     },
-    [isAvailable],
+    [canShow, store],
   );
 
   /** Processes user input and returns the text including shortcodes. */
@@ -214,6 +272,7 @@ export function useComposeEmoji({
 
   return {
     value,
+    emojis,
     readInput,
     onImageError,
     textAreaProps: {
