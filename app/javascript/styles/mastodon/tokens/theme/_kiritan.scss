@@ -5,7 +5,6 @@
 $kiri-base-color: rgb(30, 15, 20);
 $kiri-base-lighter-color: #e4d0da;
 $ui-base-color: rgba($kiri-base-color, 0.8);
-$ui-secondary-color: color.adjust($kiri-base-lighter-color, $lightness: 50%);
 $ui-highlight-color: #2b90d9;
 $ui-button-background-color: color.adjust(#2b90d9, $lightness: -5%);
 $ui-button-focus-background-color: color.adjust(#2b90d9, $lightness: -25%);
@@ -32,7 +31,7 @@ $success-green: #79bd9a;
   /* BACKGROUND TOKENS */
 
   --color-bg-primary: #{$ui-base-color};
-  --color-bg-secondary: #{$ui-secondary-color};
+  --color-bg-secondary: #{color.adjust($kiri-base-color, $lightness: 5%)};
   --color-bg-brand-base: #{$ui-button-background-color};
   --color-bg-brand-base-hover: #{$ui-button-focus-background-color};
   --color-bg-brand-soft: #{color.adjust($ui-base-color, $lightness: 10%)};
