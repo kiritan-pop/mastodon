@@ -36,6 +36,13 @@ span:has(> .accountName) {
 
   color: inherit;
 
+  :global(.emojione) {
+    width: auto;
+    max-width: 4em;
+    height: 1.8em;
+    margin: 0;
+  }
+
   > a:hover {
     text-decoration: none;
   }
@@ -73,6 +80,13 @@ a.nestedQuote {
 
   @media screen and (prefers-reduced-motion: no-preference) {
     transition: background-color 200ms ease-in-out;
+  }
+
+  :global(.emojione) {
+    width: auto;
+    max-width: 4em;
+    height: 1.8em;
+    margin: 0;
   }
 
   strong {

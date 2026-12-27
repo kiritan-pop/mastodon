@@ -102,7 +102,9 @@ $kiri-status: ':is(.status-public, .status-unlisted, .status-private, .status-di
 .display-name,
 .permalink,
 .hover-card__bio,
-.hover-card__note dd {
+.hover-card__note dd,
+.notification-group__main__header__label,
+.notification-ungrouped__header {
   .emojione {
     width: auto !important;
     max-width: 4em !important;
